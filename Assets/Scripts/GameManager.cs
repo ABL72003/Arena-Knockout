@@ -1,40 +1,87 @@
+
 using UnityEngine;
 using TMPro;
 
-
+// OpenAI Credit
 public class GameManager : MonoBehaviour
 {
-    public int targetScore = 3;
+    [Header("Game Settings")]
     public int startingAttempts = 3;
+    public float survivalTime = 60f;
 
-    public TMP_Text deliveriesText;
+    [Header("UI")]
     public TMP_Text attemptsText;
     public TMP_Text statusText;
+    public TMP_Text timerText;
+    public TMP_Text coinsText;
+    public TMP_Text enemiesText;
 
-    private int currentScore = 0;
+    [Header("Enemy Settings")]
+    public int totalEnemies = 10;
+
     private int currentAttempts;
+    private int coinsCollected = 0;
+    private int enemiesRemaining = 10;
+    private float timeRemaining;
 
     public bool isPlaying = true;
 
     void Start()
     {
         currentAttempts = startingAttempts;
+        timeRemaining = survivalTime;
+        enemiesRemaining = totalEnemies;
+        coinsCollected = 0;
+        isPlaying = true;
+
+        if (statusText != null)
+            statusText.text = "";
 
         UpdateUI();
-
-        statusText.text = "";
     }
 
-    public void AddScore()
+    void Update()
     {
         if (!isPlaying)
             return;
 
-        currentScore++;
+        timeRemaining -= Time.deltaTime;
+
+        if (timerText != null)
+        {
+            timerText.text =
+                "Survive: " +
+                Mathf.CeilToInt(
+                    Mathf.Max(0f, timeRemaining)
+                ) + "s";
+        }
+
+        if (timeRemaining <= 0f)
+        {
+            WinGame();
+        }
+    }
+
+    public void CollectCoin()
+    {
+        if (!isPlaying)
+            return;
+
+        coinsCollected++;
+        UpdateUI();
+    }
+
+    public void EnemyEliminated()
+    {
+        if (!isPlaying)
+            return;
+
+        enemiesRemaining =
+            Mathf.Max(0, enemiesRemaining - 1);
 
         UpdateUI();
 
-        if (currentScore >= targetScore)
+        if (enemiesRemaining == 0)
         {
             WinGame();
         }
@@ -46,7 +93,6 @@ public class GameManager : MonoBehaviour
             return;
 
         currentAttempts--;
-
         UpdateUI();
 
         if (currentAttempts <= 0)
@@ -57,30 +103,51 @@ public class GameManager : MonoBehaviour
 
     void UpdateUI()
     {
-        deliveriesText.text =
-            "Deliveries: " +
-            currentScore +
-            " / " +
-            targetScore;
+        if (attemptsText != null)
+        {
+            attemptsText.text =
+                "Attempts: " + currentAttempts;
+        }
 
-        attemptsText.text =
-             "Attempts: " +
-             currentAttempts;
+        if (coinsText != null)
+        {
+            coinsText.text =
+                "Coins Collected: " + coinsCollected;
+        }
+
+        if (enemiesText != null)
+        {
+            enemiesText.text =
+                "Enemies Remaining: " + enemiesRemaining;
+        }
+
+        if (timerText != null)
+        {
+            timerText.text =
+                "Survive: " +
+                Mathf.CeilToInt(timeRemaining) + "s";
+        }
     }
 
-    void WinGame()
+    public void WinGame()
     {
+        if (!isPlaying)
+            return;
+
         isPlaying = false;
 
-        statusText.text =
-             "YOU WIN!";
+        if (statusText != null)
+            statusText.text = "YOU WIN!";
     }
 
-    void LoseGame()
+    public void LoseGame()
     {
+        if (!isPlaying)
+            return;
+
         isPlaying = false;
 
-        statusText.text =
-             "GAME OVER";
+        if (statusText != null)
+            statusText.text = "GAME OVER";
     }
 }

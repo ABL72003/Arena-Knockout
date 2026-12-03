@@ -1,5 +1,6 @@
 using UnityEngine;
 
+// OpenAI Credit
 public class HazardZone : MonoBehaviour
 {
     public GameManager gameManager;
@@ -7,9 +8,10 @@ public class HazardZone : MonoBehaviour
 
     void OnTriggerEnter(Collider other)
     {
+        if (gameManager == null || !gameManager.isPlaying)
+            return;
 
-
-        //player fall off
+        // PLAYER FALLS OFF
         if (other.CompareTag("Player"))
         {
             Debug.Log("Player Fell Off!");
@@ -32,21 +34,17 @@ public class HazardZone : MonoBehaviour
                 }
             }
         }
-        //ball fall off
-        if (other.CompareTag("DeliveryObject"))
+
+        // ENEMY FALLS OFF
+        else if (other.CompareTag("Enemy"))
         {
-            Debug.Log("Delivery Failed!");
+            Debug.Log("Enemy Eliminated!");
 
-            gameManager.LoseAttempt();
+            // Update enemy counter
+            gameManager.EnemyEliminated();
 
-            DeliveryObject delivery =
-                 other.GetComponent<DeliveryObject>();
-
-            if (delivery != null &&
-                 gameManager.isPlaying)
-            {
-                delivery.ResetDelivery();
-            }
+            // Remove enemy from scene
+            Destroy(other.gameObject);
         }
     }
 }

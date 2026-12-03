@@ -1,3 +1,4 @@
+
 using UnityEngine;
 
 public class Collectible : MonoBehaviour
@@ -6,9 +7,16 @@ public class Collectible : MonoBehaviour
     {
         if (other.CompareTag("Player"))
         {
-            Debug.Log("Collected!");
+            PlayerPowerUp powerUp =
+                other.GetComponent<PlayerPowerUp>();
 
-            gameObject.SetActive(false);
+            if (powerUp != null)
+            {
+                powerUp.CollectCoin();
+                Debug.Log("Coin collected! Player upgraded.");
+
+                gameObject.SetActive(false);
+            }
         }
     }
 }
