@@ -1,3 +1,4 @@
+
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -5,11 +6,17 @@ public class PlayerController : MonoBehaviour
 {
     public GameManager gameManager;
 
+    [Header("Movement")]
     public float moveSpeed = 5f;
     public float rotationSpeed = 10f;
+    public float acceleration = 40f;
+
+    [Header("Knockback")]
+    public float knockbackDuration = 0.4f;
 
     private Rigidbody rb;
     private Vector2 moveInput;
+    private float knockbackTimer;
 
     void Start()
     {
@@ -18,7 +25,8 @@ public class PlayerController : MonoBehaviour
 
     void Update()
     {
-        if (!gameManager.isPlaying)
+        if (gameManager == null || !gameManager.isPlaying ||
+            Keyboard.current == null)
         {
             moveInput = Vector2.zero;
             return;
@@ -40,12 +48,29 @@ public class PlayerController : MonoBehaviour
             vertical = 1f;
 
         moveInput = new Vector2(horizontal, vertical);
+
+
+        if (Keyboard.current != null &&
+    Keyboard.current.wKey.isPressed)
+        {
+            Debug.Log(
+                "W pressed | Game active: " +
+                (gameManager != null && gameManager.isPlaying) +
+                " | Velocity: " + rb.linearVelocity
+            );
+        }
     }
 
     void FixedUpdate()
     {
-        if (!gameManager.isPlaying)
+        if (gameManager == null || !gameManager.isPlaying)
             return;
+
+        if (knockbackTimer > 0f)
+        {
+            knockbackTimer -= Time.fixedDeltaTime;
+            return;
+        }
 
         Vector3 movement = new Vector3(
             moveInput.x,
@@ -53,34 +78,53 @@ public class PlayerController : MonoBehaviour
             moveInput.y
         ).normalized;
 
-        // Move the player
-        rb.MovePosition(
-            rb.position +
-            movement * moveSpeed * Time.fixedDeltaTime
+        Vector3 targetVelocity = movement * moveSpeed;
+        Vector3 currentVelocity = rb.linearVelocity;
+
+        Vector3 horizontalVelocity = new Vector3(
+            currentVelocity.x,
+            0f,
+            currentVelocity.z
         );
 
-        // Face the direction of movement
+        Vector3 newVelocity = Vector3.MoveTowards(
+            horizontalVelocity,
+            targetVelocity,
+            acceleration * Time.fixedDeltaTime
+        );
+
+        rb.linearVelocity = new Vector3(
+            newVelocity.x,
+            currentVelocity.y,
+            newVelocity.z
+        );
+
         FaceMovementDirection(movement);
+    }
+
+    public void ApplyKnockback(Vector3 direction, float force)
+    {
+        direction.y = 0f;
+        direction.Normalize();
+
+        rb.AddForce(direction * force, ForceMode.Impulse);
+        knockbackTimer = knockbackDuration;
     }
 
     void FaceMovementDirection(Vector3 moveDirection)
     {
         if (moveDirection.sqrMagnitude > 0.001f)
         {
-            // Calculate the direction the player is moving
             Quaternion targetRotation =
                 Quaternion.LookRotation(moveDirection);
 
-            // Rotate 180 degrees to correct backward-facing astronaut
             targetRotation *= Quaternion.Euler(0f, 180f, 0f);
 
-            // Smoothly rotate the player
-            Quaternion smoothRotation =
-                Quaternion.Slerp(
-                    rb.rotation,
-                    targetRotation,
-                    rotationSpeed * Time.fixedDeltaTime
-                );
+            Quaternion smoothRotation = Quaternion.Slerp(
+                rb.rotation,
+                targetRotation,
+                rotationSpeed * Time.fixedDeltaTime
+            );
 
             rb.MoveRotation(smoothRotation);
         }
