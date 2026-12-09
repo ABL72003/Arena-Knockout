@@ -7,7 +7,7 @@ public class GameManager : MonoBehaviour
 {
     [Header("Game Settings")]
     public int startingAttempts = 3;
-    public float survivalTime = 60f;
+    public float survivalTime = 30f;
 
     [Header("UI")]
     public TMP_Text attemptsText;
@@ -21,7 +21,7 @@ public class GameManager : MonoBehaviour
 
     private int currentAttempts;
     private int coinsCollected = 0;
-    private int enemiesRemaining = 10;
+    private int enemiesRemaining;
     private float timeRemaining;
 
     public bool isPlaying = true;
