@@ -1,33 +1,46 @@
+
 using UnityEngine;
 using UnityEngine.InputSystem;
-
+//OPENAI
 public class RotatingObstacle : MonoBehaviour
 {
     public float rotationSpeed = 90f;
     public bool isActive = true;
 
+    private Rigidbody rb;
+
     void Start()
     {
-        Debug.Log("RotatingObstacle is running");
+        rb = GetComponent<Rigidbody>();
     }
 
     void Update()
     {
-        if (Keyboard.current.spaceKey.wasPressedThisFrame)
+        if (Keyboard.current != null &&
+            Keyboard.current.spaceKey.wasPressedThisFrame)
         {
             isActive = !isActive;
         }
+    }
 
-        if (isActive)
+    void FixedUpdate()
+    {
+        if (!isActive)
+            return;
+
+        Quaternion rotation = Quaternion.Euler(
+            0f,
+            rotationSpeed * Time.fixedDeltaTime,
+            0f
+        );
+
+        if (rb != null)
         {
-            float rotationThisFrame =
-                rotationSpeed * Time.deltaTime;
-
-            transform.Rotate(
-                 0f,
-                 rotationThisFrame,
-                 0f
-             );
+            rb.MoveRotation(rb.rotation * rotation);
+        }
+        else
+        {
+            transform.rotation *= rotation;
         }
     }
 }
