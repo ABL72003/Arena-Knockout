@@ -989,6 +989,8 @@ MonoBehaviour:
   gameManager: {fileID: 1618302856}
   moveSpeed: 5
   rotationSpeed: 10
+  acceleration: 40
+  knockbackDuration: 0.4
 --- !u!1001 &547750710
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -1997,8 +1999,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 77f25b00e1ad02f438330406daa50653, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MovingObstacle
-  moveDistance: 10
   moveSpeed: 5
+  movementRadius: 5
+  pauseDuration: 0.5
 --- !u!114 &1581551727
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2012,6 +2015,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ForceBumper
   launchForce: 10
+  upwardForce: 2
 --- !u!114 &1581551728
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2163,11 +2167,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 86a4130cc32be7b49a3159cca72cd33c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GameManager
-  targetScore: 1
   startingAttempts: 3
-  deliveriesText: {fileID: 136697712}
+  survivalTime: 60
   attemptsText: {fileID: 757127275}
   statusText: {fileID: 1444518554}
+  timerText: {fileID: 0}
+  coinsText: {fileID: 0}
+  enemiesText: {fileID: 0}
+  totalEnemies: 10
   isPlaying: 1
 --- !u!1 &1655331789
 GameObject:
@@ -2620,8 +2627,12 @@ MonoBehaviour:
   - {fileID: 53265566}
   - {fileID: 1044683516}
   - {fileID: 1879723184}
-  spawnInterval: 5
+  minSpawnInterval: 2
+  maxSpawnInterval: 5
+  totalEnemies: 5
   maxEnemies: 2
+  absoluteMaxEnemies: 5
+  extraEnemyChance: 0.35
 --- !u!4 &2044904784
 Transform:
   m_ObjectHideFlags: 0
