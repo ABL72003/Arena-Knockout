@@ -1,8 +1,10 @@
+
 using UnityEngine;
 
 // OpenAI Credit
 public class SpawnManager : MonoBehaviour
 {
+    [Header("Enemy Setup")]
     public GameObject objectPrefab;
     public Transform[] spawnPoints;
 
@@ -10,16 +12,16 @@ public class SpawnManager : MonoBehaviour
     public float minSpawnInterval = 2f;
     public float maxSpawnInterval = 5f;
 
-    public int totalEnemies = 5;
     public int maxEnemies = 2;
     public int absoluteMaxEnemies = 5;
 
     [Range(0f, 1f)]
     public float extraEnemyChance = 0.35f;
 
-    private int enemiesSpawned = 0;
     private float spawnTimer = 0f;
     private float nextSpawnTime;
+
+    private int totalEnemiesSpawned = 0;
 
     private GameManager gameManager;
 
@@ -27,18 +29,13 @@ public class SpawnManager : MonoBehaviour
     {
         gameManager = FindFirstObjectByType<GameManager>();
 
-        nextSpawnTime = Random.Range(
-            minSpawnInterval,
-            maxSpawnInterval
-        );
+        SetNextSpawnTime();
     }
 
     void Update()
     {
+        // Only spawn while the level is active
         if (gameManager == null || !gameManager.isPlaying)
-            return;
-
-        if (enemiesSpawned >= totalEnemies)
             return;
 
         spawnTimer += Time.deltaTime;
@@ -47,13 +44,18 @@ public class SpawnManager : MonoBehaviour
         {
             spawnTimer = 0f;
 
-            nextSpawnTime = Random.Range(
-                minSpawnInterval,
-                maxSpawnInterval
-            );
+            SetNextSpawnTime();
 
             SpawnObject();
         }
+    }
+
+    void SetNextSpawnTime()
+    {
+        float minimum = Mathf.Max(0.1f, minSpawnInterval);
+        float maximum = Mathf.Max(minimum, maxSpawnInterval);
+
+        nextSpawnTime = Random.Range(minimum, maximum);
     }
 
     public void SpawnObject()
@@ -61,11 +63,9 @@ public class SpawnManager : MonoBehaviour
         if (gameManager == null || !gameManager.isPlaying)
             return;
 
-        if (objectPrefab == null || spawnPoints == null ||
+        if (objectPrefab == null ||
+            spawnPoints == null ||
             spawnPoints.Length == 0)
-            return;
-
-        if (enemiesSpawned >= totalEnemies)
             return;
 
         GameObject[] enemies =
@@ -73,12 +73,13 @@ public class SpawnManager : MonoBehaviour
 
         int allowedEnemies = maxEnemies;
 
-        // Chance to allow more than 2 enemies
+        // Occasionally allow additional enemies
         if (Random.value < extraEnemyChance)
         {
             allowedEnemies = absoluteMaxEnemies;
         }
 
+        // Don't exceed the simultaneous enemy cap
         if (enemies.Length >= allowedEnemies)
             return;
 
@@ -94,11 +95,13 @@ public class SpawnManager : MonoBehaviour
             selectedSpawnPoint.rotation
         );
 
-        enemiesSpawned++;
+        totalEnemiesSpawned++;
 
         Debug.Log(
-            "Enemy Spawned: " +
-            enemiesSpawned + "/" + totalEnemies
+            "Enemy spawned! Total spawned: " +
+            totalEnemiesSpawned +
+            " | Currently active: " +
+            (enemies.Length + 1)
         );
     }
 }
