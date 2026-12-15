@@ -3,10 +3,12 @@ using UnityEngine;
 // OpenAI Credit
 public class PlayerPowerUp : MonoBehaviour
 {
+    [Header("Growth Settings")]
     public float growthPerCoin = 0.15f;
-    public float pushIncreasePerCoin = 2f;
+    public int maxGrowthCoins = 3;
 
-    public float maxScaleMultiplier = 2f;
+    [Header("Push Settings")]
+    public float pushIncreasePerCoin = 2f;
 
     private Vector3 originalScale;
     private int coinsCollected = 0;
@@ -15,29 +17,41 @@ public class PlayerPowerUp : MonoBehaviour
 
     void Start()
     {
+        // Save the player's original size
         originalScale = transform.localScale;
+
+        // Get the player's push component
         playerPush = GetComponent<PlayerPush>();
     }
 
     public void CollectCoin()
     {
+        // Count every coin collected
         coinsCollected++;
 
-        // Increase player size
-        float multiplier = Mathf.Min(
-            1f + coinsCollected * growthPerCoin,
-            maxScaleMultiplier
+        // Only the first 3 coins increase player size
+        int growthCoins = Mathf.Min(
+            coinsCollected,
+            maxGrowthCoins
         );
 
+        // Calculate the capped size multiplier
+        float multiplier =
+            1f + growthCoins * growthPerCoin;
+
+        // Apply the capped growth
         transform.localScale =
             originalScale * multiplier;
 
-        // Increase push strength
+        // Every coin still increases pushing strength
         if (playerPush != null)
         {
             playerPush.pushForce += pushIncreasePerCoin;
         }
 
-        Debug.Log("Coins collected: " + coinsCollected);
+        Debug.Log(
+            "Coins collected: " + coinsCollected +
+            " | Growth multiplier: " + multiplier
+        );
     }
 }

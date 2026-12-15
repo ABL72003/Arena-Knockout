@@ -1,22 +1,38 @@
 
 using UnityEngine;
-
+//OPENAI credit
 public class Collectible : MonoBehaviour
 {
+    private bool collected = false;
+
     void OnTriggerEnter(Collider other)
     {
-        if (other.CompareTag("Player"))
-        {
-            PlayerPowerUp powerUp =
-                other.GetComponent<PlayerPowerUp>();
+        if (collected)
+            return;
 
-            if (powerUp != null)
-            {
-                powerUp.CollectCoin();
-                Debug.Log("Coin collected! Player upgraded.");
+        PlayerPowerUp powerUp =
+            other.GetComponentInParent<PlayerPowerUp>();
 
-                gameObject.SetActive(false);
-            }
-        }
+        if (powerUp == null)
+            return;
+
+        GameManager gameManager =
+            FindFirstObjectByType<GameManager>();
+
+        if (gameManager == null || !gameManager.isPlaying)
+            return;
+
+        collected = true;
+
+        // Upgrade the player
+        powerUp.CollectCoin();
+
+        // Update the coin scoreboard
+        gameManager.CollectCoin();
+
+        Debug.Log("Coin collected! Player upgraded and UI updated.");
+
+        // Remove the coin
+        gameObject.SetActive(false);
     }
 }
