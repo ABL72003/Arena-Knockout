@@ -96,7 +96,7 @@ public class GameManager : MonoBehaviour
         }
 
         if (countdownText != null)
-            countdownText.text = "GO!";
+            countdownText.text = "GO";
 
         yield return new WaitForSecondsRealtime(0.5f);
 
