@@ -1,6 +1,7 @@
 
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.SceneManagement;
 
 // OpenAI Credit
 public class PauseManager : MonoBehaviour
@@ -65,6 +66,21 @@ public class PauseManager : MonoBehaviour
 
         if (pausePanel != null)
             pausePanel.SetActive(false);
+    }
+
+    // Return to the Main Menu
+    public void ReturnToMainMenu()
+    {
+        // Unpause before switching scenes
+        Time.timeScale = 1f;
+        isPaused = false;
+
+        // Hide the pause menu
+        if (pausePanel != null)
+            pausePanel.SetActive(false);
+
+        // Load the Main Menu scene
+        SceneManager.LoadScene("MainMenu");
     }
 
     void OnDestroy()
